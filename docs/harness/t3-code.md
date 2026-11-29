@@ -8,7 +8,7 @@ T3 Code runs across multiple providers (Claude, Codex, Antigravity, and others) 
 
 T3 Code is an inner-loop execution tool for bounded, goal-driven threads, including engineering, asset pipelines, deep research, audits, analysis, and long-form writing.
 
-- **Outer-loop dispatch.** For each `t3 thread start`, resolve the task role in `~/.t3/pstack-models.md` and pass `--provider <provider> --model <model> --option <reasoningKey>=<effort>`. Use `reasoningEffort` for `codex`, `effort` for `claudeAgent`, and `thought_level` for `antigravity`. Add `--option fastMode=true` only for a `claudeAgent` role with `fast` set.
+- **Outer-loop dispatch.** For each `t3 thread start`, resolve the task role in `~/.t3/pstack-models.md`, whose value is `<providerInstanceId>/<model> <effort>[ fast|ultrafast]`, and pass `--provider <provider> --model <model> --option <reasoningKey>=<effort>`. Use `reasoningEffort` for `codex`, `effort` for `claudeAgent`, and `thought_level` for `antigravity`. Map the role's speed token to one more option: `--option fastMode=true` for `claudeAgent` with `fast`, `--option serviceTier=priority` for `codex` with `fast`, and `--option serviceTier=ultrafast` for `codex` with `ultrafast`. Omit any speed option or value that `orchestrator_capabilities` does not list for that model.
 - **Git repositories.** Run repository work in an isolated worktree so changes stay separated from other threads and the main checkout.
 - **Non-repo workspaces.** Run non-repo goal work in a dedicated workspace without `--worktree`.
 - **Outer-loop handback.** Verify outputs inside the thread and report concise, verified results back to the outer loop.
@@ -48,7 +48,7 @@ When `Task` maps to `delegate_task`, map its fields with the table below. Follow
 
 ## Models
 
-Call `orchestrator_capabilities` once per thread before the first `delegate_task` to read the enabled `providerInstanceId` values, model `id` values, and option names. `orchestrator_capabilities` returns a short list (`omittedModels > 0`), so pass `search` when looking up a model not shown in the default list. Option names differ by provider: `claudeAgent` uses `effort` (plus `fastMode`), `antigravity` uses `thought_level`, and `codex` uses `reasoningEffort`.
+Call `orchestrator_capabilities` once per thread before the first `delegate_task` to read the enabled `providerInstanceId` values, model `id` values, and option names. `orchestrator_capabilities` returns a short list (`omittedModels > 0`), so pass `search` when looking up a model not shown in the default list. Option names differ by provider: `claudeAgent` uses `effort` (plus `fastMode`), `antigravity` uses `thought_level`, and `codex` uses `reasoningEffort` (plus `serviceTier`).
 
 For `arena` family and cross-judge vendor checks, strip the leading `<providerInstanceId>/` prefix and classify by the underlying model id. A model such as `antigravity/claude-opus-5-5` counts as Claude, not Gemini.
 
@@ -62,13 +62,13 @@ For `arena` family and cross-judge vendor checks, strip the leading `<providerIn
 | `auto` or `inherit-parent` | Omit `target`, or run a native subagent on the inherited model. |
 | An unavailable provider or model | Say so and stop that seat. Never silently switch to another provider or fall back to a native tool when a specific provider or model was requested. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.t3/pstack-models.md`. T3 Code does not auto-load `.mdc` files across providers, so read `~/.t3/pstack-models.md` at session start if it exists. If the file or a role's line is missing, use the skill's default slug mapped through this table. |
-| A role value `<providerInstanceId>/<model> <effort>[ fast]` | `target: { providerInstanceId: "<providerInstanceId>", model: "<model>", options: { <reasoningKey>: "<effort>"[, fastMode: true] } }`, where `<reasoningKey>` is the option name from `orchestrator_capabilities`. |
+| A role value `<providerInstanceId>/<model> <effort>[ fast\|ultrafast]` | `target: { providerInstanceId: "<providerInstanceId>", model: "<model>", options: { <reasoningKey>: "<effort>"[, <speedOption>] } }`, where `<reasoningKey>` is the option name from `orchestrator_capabilities`. `<speedOption>` is `fastMode: true` for `claudeAgent` with `fast`, `serviceTier: "priority"` for `codex` with `fast`, or `serviceTier: "ultrafast"` for `codex` with `ultrafast` on a model that lists it, such as `gpt-6.2-sol`. Omit any speed option or value that `orchestrator_capabilities` does not list for that model. |
 
 ## setup-pstack
 
 T3 Code does not share one auto-loaded rules directory across every provider, so `setup-pstack` writes its model file to `~/.t3/pstack-models.md`. Follow `skills/setup-pstack/SKILL.md` with these changes:
 
-- **Detect.** Call `orchestrator_capabilities` (and pass `search` for any model outside the default short list) and collect models from providers where `canRunChildTask` is `true`. Read each model's reasoning option values (`effort`, `thought_level`, or `reasoningEffort`) and whether `fastMode` is available. Format each real entry as `<providerInstanceId>/<model> <effort>[ fast]` so the effort token stays in the position the budget step expects.
+- **Detect.** Call `orchestrator_capabilities` (and pass `search` for any model outside the default short list) and collect models from providers where `canRunChildTask` is `true`. Read each model's reasoning option values (`effort`, `thought_level`, or `reasoningEffort`), its `fastMode` option on `claudeAgent`, and its `serviceTier` values on `codex` (`priority` is `fast`, `ultrafast` is `ultrafast`). Format each real entry as `<providerInstanceId>/<model> <effort>[ fast|ultrafast]`, offering only the speed tokens that model lists, so the effort token stays in the position the budget step expects.
 - **Defaults.** Map each default slug through the Models table: `claude-opus-5-5-xhigh-fast` becomes `claudeAgent/claude-opus-5-5 xhigh fast`, `claude-opus-5-5-high-fast` becomes `claudeAgent/claude-opus-5-5 high fast`, `claude-fable-5-2-high` becomes `claudeAgent/claude-fable-5-2 high`, and `gemini-4-neon-xhigh` becomes `antigravity/gemini-4-neon xhigh`. If a default's provider is disabled in `orchestrator_capabilities`, mark that role as needing a choice.
 - **Write.** Write `~/.t3/pstack-models.md` with no YAML frontmatter, then the comment lines, `# defaults: 3`, the `# budget` line, and one line per role from step 5 of `setup-pstack`. Overwrite the whole file. Never put the role lines in `AGENTS.md` or `CLAUDE.md`.
 

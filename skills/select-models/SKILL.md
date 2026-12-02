@@ -102,9 +102,14 @@ For an unmetered subscription, set `windows` to an empty list `[]`.
 4. Record each remaining candidate's adapter model identifier, `providerInstance` (when applicable), vendor family, and window limits and resets. Cap its supported reasoning levels at `xhigh`.
 5. If any machine is unreachable during detection, mark it `unreachable` and continue for the remaining machines in the pool.
 
-### 3. Score each model per role
+### 3. Filter and score each model per role
 
-Score each reachable machine's eligible candidates for every role in step 5 of [setup-pstack](../setup-pstack/SKILL.md):
+Before scoring each reachable machine's eligible candidates, apply two filters in order:
+
+1. **Latest-generation filter.** For each provider in the candidate set, read its published lineup dynamically. Keep only the newest published generation that has at least one eligible candidate on that machine, and drop older generations from scoring. Never hardcode generation numbers or model lists. Whenever rescoring, fail closed if a provider's published lineup is unreachable.
+2. **Dominance filter.** Using quality and cost data from Artificial Analysis and Slopalytics, drop any model beaten on both quality and cost by another eligible candidate. A low-usage candidate (`remainingPct <= 20`) cannot eliminate a healthy-usage candidate. Never drop a vendor family's last surviving candidate so panel roles keep vendor diversity.
+
+Score the surviving candidates on each reachable machine for every role in step 5 of [setup-pstack](../setup-pstack/SKILL.md):
 
 - Code roles: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`
 - Reasoning and prose: `judgment and prose`
@@ -122,7 +127,7 @@ For panel roles (`arena runners`, `arena cross-judge pool`, `interrogate reviewe
 
 If a role has no eligible candidate left on a machine after filtering, fail closed for that machine. Keep its existing rule file, record `failed`, and continue for the remaining machines in the pool.
 
-Record the source date, metric or takeaway, and whether the conflict rule, tie-breaker, or low-usage penalty applied for every winner and runner-up.
+Record the source date, metric or takeaway, and whether the conflict rule, tie-breaker, or low-usage penalty applied for every winner and runner-up. Also record which models the latest-generation and dominance filters dropped.
 
 ### 4. Compute budget and apply `setup-pstack`
 
@@ -138,7 +143,7 @@ Then apply [setup-pstack](../setup-pstack/SKILL.md) non-interactively for each r
 2. Follow `setup-pstack` step 3(b) for effort mapping. Start from each role's own default effort and move down on `xhigh` > `high` > `medium` > `low` (`large` keeps it, `medium` lowers one step, `small` lowers two steps). Never exceed `xhigh`.
 3. If a winning model does not support the mapped effort on that machine, use the model's highest supported effort at or below the target. If none exists, fail closed for that machine and record `failed`.
 4. Preserve any non-retired custom roles already in that machine's existing rule file, while dropping the retired roles named in `setup-pstack` step 2. Check preserved rows against that machine's detected models (plus `inherit-parent` and `auto`), not usage-filtered candidates, and reject any entry above `xhigh`.
-5. Validate every picked role against Step 2's eligible candidates on that exact machine, and every effort at `xhigh` or below. On any validation failure, fail closed for that machine (keep its existing rule file) and record `failed`.
+5. Validate every picked role against Step 3's surviving candidates on that exact machine, and every effort at `xhigh` or below. On any validation failure, fail closed for that machine (keep its existing rule file) and record `failed`.
 6. Format the rule file using that machine's configured `adapter` under `docs/harness/`.
 
 ### 5. Write to every machine in the pool and post the log
@@ -151,6 +156,7 @@ In `dry-run` mode, skip this entire step and print the rendered rule files, targ
    - Chosen budget and the window usage and reset numbers behind it.
    - Active subscriptions summary (plan label, remaining usage per window, limit, next reset, with no credentials).
    - Per-role picks table with role, model and effort, runner-up, and why the pick won. Cite Artificial Analysis, Slopalytics, Theo, any T3 conflict fallback, low-usage penalty, or tie-breaker.
+   - Candidates dropped by the latest-generation filter or the dominance filter.
    - Diff from each machine's previous rule file (or `no change`).
    - Per-machine delivery status (`written`, `unchanged`, `unreachable`, or `failed`).
 

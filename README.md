@@ -7,7 +7,7 @@ Zero runtime dependencies, zero forked upstream skills, zero bundled bloat. Skil
 ## Layout
 
 - `hooks/session-start.mjs`: Cross-platform `SessionStart` hook for `claude`, `codex`, and `antigravity`. Injects `hooks/session-start-context.md` (if non-empty).
-- `hooks/session-start-context.md`: Shared always-on session instructions (starts empty).
+- `hooks/session-start-context.md`: Shared instructions for recording material observations.
 - `skills/`: Framework skills synced cleanly across Claude Code, Codex, and Antigravity (starts empty).
 - `agents/`: Optional subagent definitions (starts empty).
 - `bin/cstack.mjs`: Zero-dependency installer (`install`, `update`, `disable`, `doctor`).
@@ -25,6 +25,18 @@ Or from a local checkout while developing:
 node bin/cstack.mjs install
 node bin/cstack.mjs doctor
 ```
+
+## Local observations
+
+The session hook asks agents to record material feedback and deviations once. Capture depends on the agent following the instruction. To append manually from a checkout, pass type, project, harness, model, expected behavior, actual behavior, lesson and impact in order.
+
+```sh
+node hooks/observe.mjs correction demo codex unknown "Use existing tools" "Added a dependency" "Check built-ins first" "Required rework"
+```
+
+Types are `correction`, `deviation`, `discovery` and `positive_feedback`. Each row starts with the UTC time of recording. Tabs and line breaks become spaces. Spreadsheet formula prefixes get a leading apostrophe.
+
+The first entry creates a user-owned file at `$XDG_STATE_HOME/cstack/observations.tsv` (default `~/.local/state/cstack/observations.tsv`) or `%LOCALAPPDATA%\cstack\observations.tsv` on Windows. Keep the state directory outside managed installations and synced folders. The writer only appends. Install, update and disable leave the log alone. cstack never transmits it.
 
 ## Disable / Remove
 

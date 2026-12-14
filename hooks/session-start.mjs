@@ -14,7 +14,7 @@ const contextPath = join(here, "session-start-context.md");
 
 let payload = "";
 try {
-  payload = readFileSync(contextPath, "utf8").replace(/^\uFEFF/, "").trim();
+  payload = readFileSync(contextPath, "utf8").replace(/^\uFEFF/, "").trim().replace("{{observer}}", () => join(here, "observe.mjs"));
 } catch {}
 
 if (runtime === "antigravity") {

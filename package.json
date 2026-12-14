@@ -1,0 +1,28 @@
+{
+  "name": "cstack",
+  "version": "0.1.0",
+  "description": "Minimal, user-agnostic agent framework with a cross-harness SessionStart hook and skill sync for Claude Code, Codex, and Antigravity.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Camgineer/cstack.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "cstack": "./bin/cstack.mjs"
+  },
+  "files": [
+    ".antigravity-plugin",
+    ".claude-plugin",
+    "agents",
+    "bin",
+    "hooks",
+    "hooks.json",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ]
+}

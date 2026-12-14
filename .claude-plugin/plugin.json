@@ -1,0 +1,7 @@
+{
+  "name": "cstack",
+  "version": "0.1.0",
+  "description": "Minimal, user-agnostic agent framework for Claude Code, Codex, and Antigravity.",
+  "license": "MIT",
+  "repository": "https://github.com/Camgineer/cstack"
+}

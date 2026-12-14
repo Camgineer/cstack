@@ -6,7 +6,7 @@ Zero runtime dependencies, zero forked upstream skills, zero bundled bloat. Skil
 
 ## Layout
 
-- `hooks/session-start.mjs`: Cross-platform `SessionStart` hook for `claude`, `codex`, and `antigravity`. Injects `hooks/session-start-context.md` (if non-empty) and the user's local `~/.config/cstack/models.md` (if present). Add `session hook: off` to `models.md` to disable injection.
+- `hooks/session-start.mjs`: Cross-platform `SessionStart` hook for `claude`, `codex`, and `antigravity`. Injects `hooks/session-start-context.md` (if non-empty).
 - `hooks/session-start-context.md`: Shared always-on session instructions (starts empty).
 - `skills/`: Framework skills synced cleanly across Claude Code, Codex, and Antigravity (starts empty).
 - `agents/`: Optional subagent definitions (starts empty).
@@ -32,7 +32,7 @@ node bin/cstack.mjs doctor
 npx -y github:Camgineer/cstack disable
 ```
 
-Removes `cstack` hooks, plugins, and `cstack`-managed skills while leaving other hooks, user skills, and `~/.config/cstack/models.md` untouched.
+Removes `cstack` hooks, plugins, and `cstack`-managed skills while leaving other hooks and user skills untouched.
 
 ## License
 

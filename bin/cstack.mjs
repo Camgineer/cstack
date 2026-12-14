@@ -20,8 +20,6 @@ const home = homedir();
 const dataDir = join(home, ".local", "share", "cstack");
 const pluginDir = join(dataDir, "plugin");
 const manifestPath = join(dataDir, "manifest.json");
-const configDir = join(process.env.XDG_CONFIG_HOME?.trim() || join(home, ".config"), "cstack");
-const sheetPath = join(configDir, "models.md");
 const t3Home = process.env.T3CODE_HOME?.trim() || join(home, ".t3");
 const claudeHome = process.env.CLAUDE_CONFIG_DIR?.trim() || join(home, ".claude");
 const codexHome = process.env.CODEX_HOME?.trim() || join(home, ".codex");
@@ -261,7 +259,7 @@ function disable() {
   removeManagedDir(join(geminiHome, "config", "skills"), prev.managedSkills || []);
 
   rmSync(dataDir, { recursive: true, force: true });
-  console.log("cstack removed (user model sheet at ~/.config/cstack/models.md left intact).");
+  console.log("cstack removed.");
 }
 
 function hasHookCommand(filePath) {
@@ -324,16 +322,6 @@ function doctor() {
     const ghooks = readJson(join(geminiHome, "config", "hooks.json"), {});
     if (ghooks?.cstack?.SessionStart) ok("antigravity CLI", "cstack SessionStart hook registered");
     else fail("antigravity CLI", `missing cstack group in ${join(geminiHome, "config", "hooks.json")}`);
-  }
-
-  if (existsSync(sheetPath)) {
-    const lines = readFileSync(sheetPath, "utf8")
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith("#") && l !== "session hook: off");
-    ok("model sheet", `${sheetPath} (${lines.length} roles)`);
-  } else {
-    warn("model sheet", `not found at ${sheetPath} (optional)`);
   }
 
   if (existsSync(hookFile)) {

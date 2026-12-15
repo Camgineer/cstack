@@ -1,7 +1,7 @@
 {
   "name": "cstack",
   "version": "0.1.0",
-  "description": "Minimal, user-agnostic agent framework with a cross-harness SessionStart hook and skill sync for Claude Code, Codex, and Antigravity.",
+  "description": "Shared Markdown instructions for Codex, Claude Code, and Gemini.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -15,12 +15,9 @@
     "cstack": "./bin/cstack.mjs"
   },
   "files": [
-    ".antigravity-plugin",
-    ".claude-plugin",
-    "agents",
     "bin",
-    "hooks",
-    "hooks.json",
+    "instructions",
+    "hooks/observe.mjs",
     "skills",
     "LICENSE",
     "README.md"

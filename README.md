@@ -1,36 +1,36 @@
 # cstack
 
-Minimal, user-agnostic agent framework built from scratch for **Claude Code**, **Codex**, and **Antigravity** (macOS & Windows).
+[AGENTS.md](instructions/AGENTS.md) holds the guidance that applies to every task. Choose the smallest complete solution. When uncertain, test the key assumption end to end. Keep task-specific instructions in skills. Add a hook only when code must run on an event. None are installed by default.
 
-Zero runtime dependencies, zero forked upstream skills, zero bundled bloat. Skills and session rules are added only as real problems earn their place.
+Remove guidance when comparable tasks reliably succeed without it.
 
-## Layout
+## Install and verify
 
-- `hooks/session-start.mjs`: Cross-platform `SessionStart` hook for `claude`, `codex`, and `antigravity`. Injects `hooks/session-start-context.md` (if non-empty).
-- `hooks/session-start-context.md`: Shared guidance on user outcomes, verification, and recording material observations.
-- `skills/`: Framework skills synced cleanly across Claude Code, Codex, and Antigravity (starts empty).
-- `agents/`: Optional subagent definitions (starts empty).
-- `bin/cstack.mjs`: Zero-dependency installer (`install`, `update`, `disable`, `doctor`).
-
-## Install & Verify
+With Node.js 20 or newer, initialize the clients you use, then run
 
 ```sh
 npx -y github:Camgineer/cstack install
 npx -y github:Camgineer/cstack doctor
 ```
 
-Or from a local checkout while developing:
+From a checkout, use `node bin/cstack.mjs <command>`. Start a fresh session after changes.
 
-```sh
-node bin/cstack.mjs install
-node bin/cstack.mjs doctor
-```
+Cstack appends a marked block to `~/.agents/AGENTS.md`. Keep personal instructions outside the block. The file stays in place for existing Git sync. Cstack never commits or syncs it. Existing symlinks and direct imports of the shared file are reused. Independent instruction files receive only the public block. No personal instructions are copied between clients.
 
-`doctor` compares the installed hook’s output for all three runtimes with the packaged instructions. It cannot tell whether agents follow them. Remove guidance when agents reliably achieve the same outcomes without it on comparable tasks.
+| Client | Global instructions |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/guides/agents-md/) | `$CODEX_HOME/AGENTS.md` (default `~/.codex`). A nonempty `AGENTS.override.md` takes priority. |
+| [Claude Code](https://code.claude.com/docs/en/memory) | `$CLAUDE_CONFIG_DIR/CLAUDE.md` (default `~/.claude`). Supports `@path`. |
+| [Antigravity](https://antigravity.google/docs/rules/) | `~/.gemini/GEMINI.md` and each existing `$T3CODE_HOME/userdata/providers/antigravity/<id>/GEMINI.md` (default `~/.t3`). Only `@[label](path)` inlines an import. |
+| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | `~/.gemini/GEMINI.md` with `@path`. Use direct Markdown if both Google clients share this file. |
+
+`doctor` checks default file layouts, direct imports, the local writer and remaining legacy registrations. It cannot verify nested imports, custom discovery settings, runtime loading or behavior.
+
+`update` refreshes the block. Install, update and disable remove matching legacy SessionStart registrations and leave unrelated hooks, old plugin files and skills alone. `disable` removes the block and installed writer. Edited blocks require manual reconciliation.
 
 ## Local observations
 
-The session hook asks agents to record material feedback and deviations once. Capture depends on the agent following the instruction. To append manually from a checkout, pass type, project, harness, model, expected behavior, actual behavior, lesson and impact in order.
+The Markdown asks agents to record material observations once. Capture depends on the agent following the instruction. To append manually from a checkout, pass type, project, harness, model, expected behavior, actual behavior, lesson and impact in order.
 
 ```sh
 node hooks/observe.mjs correction demo codex unknown "Use existing tools" "Added a dependency" "Check built-ins first" "Required rework"
@@ -39,14 +39,6 @@ node hooks/observe.mjs correction demo codex unknown "Use existing tools" "Added
 Types are `correction`, `deviation`, `discovery` and `positive_feedback`. Each row starts with the UTC time of recording. Tabs and line breaks become spaces. Spreadsheet formula prefixes get a leading apostrophe.
 
 The first entry creates a user-owned file at `$XDG_STATE_HOME/cstack/observations.tsv` (default `~/.local/state/cstack/observations.tsv`) or `%LOCALAPPDATA%\cstack\observations.tsv` on Windows. Keep the state directory outside managed installations and synced folders. The writer only appends. Install, update and disable leave the log alone. cstack never transmits it.
-
-## Disable / Remove
-
-```sh
-npx -y github:Camgineer/cstack disable
-```
-
-Removes `cstack` hooks, plugins, and `cstack`-managed skills while leaving other hooks and user skills untouched.
 
 ## License
 

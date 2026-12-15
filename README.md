@@ -7,7 +7,7 @@ Zero runtime dependencies, zero forked upstream skills, zero bundled bloat. Skil
 ## Layout
 
 - `hooks/session-start.mjs`: Cross-platform `SessionStart` hook for `claude`, `codex`, and `antigravity`. Injects `hooks/session-start-context.md` (if non-empty).
-- `hooks/session-start-context.md`: Shared instructions for recording material observations.
+- `hooks/session-start-context.md`: Shared guidance on user outcomes, verification, and recording material observations.
 - `skills/`: Framework skills synced cleanly across Claude Code, Codex, and Antigravity (starts empty).
 - `agents/`: Optional subagent definitions (starts empty).
 - `bin/cstack.mjs`: Zero-dependency installer (`install`, `update`, `disable`, `doctor`).
@@ -25,6 +25,8 @@ Or from a local checkout while developing:
 node bin/cstack.mjs install
 node bin/cstack.mjs doctor
 ```
+
+`doctor` compares the installed hook’s output for all three runtimes with the packaged instructions. It cannot tell whether agents follow them. Remove guidance when agents reliably achieve the same outcomes without it on comparable tasks.
 
 ## Local observations
 

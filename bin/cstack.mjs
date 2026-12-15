@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -325,19 +326,31 @@ function doctor() {
   }
 
   if (existsSync(hookFile)) {
+    const expected = readFileSync(join(pkgRoot, "hooks", "session-start-context.md"), "utf8")
+      .trim().replaceAll("\r\n", "\n").replace("{{observer}}", () => join(dirname(realpathSync(hookFile)), "observe.mjs"));
     for (const rt of ["claude", "codex", "antigravity"]) {
+      const label = `hook test (${rt})`;
       const res = spawnSync(process.execPath, [hookFile, rt], { encoding: "utf8" });
       if (res.status !== 0) {
-        fail(`hook test (${rt})`, `exit ${res.status}: ${(res.stderr || "").trim()}`);
-      } else if (rt === "antigravity") {
+        fail(label, `exit ${res.status}: ${(res.stderr || "").trim()}`);
+        continue;
+      }
+      let context = res.stdout;
+      if (rt === "antigravity") {
         try {
-          JSON.parse(res.stdout);
-          ok(`hook test (${rt})`, `valid JSON (${res.stdout.trim().length} bytes)`);
-        } catch (err) {
-          fail(`hook test (${rt})`, `invalid JSON: ${err.message}`);
+          const steps = JSON.parse(context)?.injectSteps;
+          context = Array.isArray(steps) && steps[0]?.systemMessage?.systemMessage;
+        } catch {
+          fail(label, "invalid JSON");
+          continue;
         }
+      }
+      if (typeof context !== "string" || !context.trim()) {
+        fail(label, "missing SessionStart context");
+      } else if (context.trim().replaceAll("\r\n", "\n") !== expected) {
+        fail(label, "SessionStart context differs from packaged instructions");
       } else {
-        ok(`hook test (${rt})`, `exit 0 (${res.stdout.trim().length} bytes)`);
+        ok(label, "SessionStart context matches packaged instructions");
       }
     }
   }

@@ -4,6 +4,12 @@
 
 Remove guidance when comparable tasks reliably succeed without it.
 
+## Automatic review
+
+The shared instructions ask the agent to check consequential claims as they arise. If uncertainty could still change the decision, the agent seeks a fresh reviewer without waiting for a request. For example, a budget recommendation may hinge on whether a campaign caused extra sales. A migration may hinge on whether older clients can still write safely. Routine edits need no extra review.
+
+Routing depends on the agent following the instructions and the host permitting delegation. Cstack grants no permissions and sets no model preferences. If independent review is unavailable, the agent should disclose that gap, challenge the assumption itself and pause any steps that remain unsafe.
+
 ## Install and verify
 
 With Node.js 20 or newer, initialize the clients you use, then run
